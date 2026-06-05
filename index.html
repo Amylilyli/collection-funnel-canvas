@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debt Collection — Top-Down Funnel Workflow</title>
+<!-- Tailwind CSS for modern utility styling -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Inter for premium typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        },
+        colors: {
+          navy: {
+            DEFAULT: '#1a2744',
+            mid: '#1e3a5f',
+            dark: '#0f172a',
+          }
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+:root {
+  color-scheme: light;
+  --navy: #1a2744;
+  --navy-mid: #1e3a5f;
+  --blue: #2563eb;
+  --blue-light: #dbeafe;
+  --blue-pale: #eff6ff;
+  --green-dark: #065f46;
+  --green-mid: #059669;
+  --green-light: #d1fae5;
+  --green-pale: #ecfdf5;
+  --purple-dark: #5b21b6;
+  --purple-mid: #7c3aed;
+  --purple-light: #ede9fe;
+  --purple-pale: #faf5ff;
+  --amber-dark: #92400e;
+  --amber-light: #fef3c7;
+  --orange-dark: #c2410c;
+  --orange-light: #ffedd5;
+  --red-dark: #991b1b;
+  --red-mid: #dc2626;
+  --red-light: #fee2e2;
+  --rose-dark: #9f1239;
+  --rose-light: #fff1f2;
+  --gray-bg: #f1f5f9;
+  --gray-light: #f8fafc;
+  --gray-border: #e2e8f0;
+  --gray-mid: #cbd5e1;
+  --text-dark: #1e293b;
+  --text-mid: #475569;
+  --text-light: #94a3b8;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #f3f4f6;
+  color: var(--text-dark);
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Smooth toggling states transition setup */
+.state-transition {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===================== FUTURE STATE TOGGLE CLASSES ===================== */
+.future-only {
+  display: none !important;
+  opacity: 0;
+  transform: translateY(10px);
+}
+body.future-state .future-only {
+  display: flex !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+body.future-state .current-only {
+  display: none !important;
+  opacity: 0;
+}
+.future-only.block-element {
+  display: none !important;
+}
+body.future-state .future-only.block-element {
+  display: block !important;
+}
+
+/* Flow line pulse effects for visual quality */
+@keyframes flowPulse {
+  0% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+.flowing-path {
+  stroke-dasharray: 8, 4;
+  animation: flowPulse 2s linear infinite;
+}
+</style>
+</head>
+<body class="min-height-screen flex flex-col antialiased">
+
+<!-- ========================= HEADER ========================= -->
+<header class="bg-gradient-to-r from-navy to-navy-mid text-white border-b-4 border-blue-600 sticky top-0 z-50 shadow-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="header-text">
+      <h1 class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2 text-white">
+        <span class="bg-blue-600 text-white rounded-md px-2 py-0.5 text-xs font-black uppercase tracking-wider">SYSTEM</span>
+        Debt Collection Ecosystem — NLP + LLM + Human Agent Funnel
+      </h1>
+      <p class="text-xs text-blue-200 mt-1 font-medium flex items-center gap-1.5">
+        <span class="inline-block w-1.5 h-1.5 bg-blue-400 rounded-full"></span> Top-Down Funnel · M1 Primary Focus · Enterprise Operations · Client Presentation
+      </p>
+    </div>
+    
+    <div class="toggle-group bg-slate-900/60 p-1 rounded-xl border border-slate-700/50 flex gap-1 self-stretch md:self-auto">
+      <button class="toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center active bg-blue-600 text-white shadow-sm" id="btn-current" onclick="setState('current')">
+        <span>📊</span> Current State
+      </button>
+      <button class="toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center text-slate-400 hover:text-white" id="btn-future" onclick="setState('future')">
+        <span>🔮</span> Future State (LLM)
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- SYSTEM ALERT BANNER -->
+<div class="bg-amber-50 border-b border-amber-200 py-2.5 px-4">
+  <div class="max-w-7xl mx-auto flex items-center gap-2.5">
+    <div class="flex-shrink-0 w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-extrabold text-xs">⚠</div>
+    <p class="text-xs text-amber-800 font-semibold leading-none tracking-wide">
+      All KPI values are intentionally blank — to be populated from actual CRM / collection system data. No assumptions made.
+    </p>
+  </div>
+</div>
+
+<!-- DIAGRAM LEGEND -->
+<div class="bg-white border-b border-slate-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-y-3 gap-x-6">
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Actors:</span>
+      <div class="flex flex-wrap gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-semibold rounded-md border border-emerald-200">
+          <span class="w-2 h-2 rounded bg-emerald-600"></span> NLP Robocall Bot
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-purple-50 text-purple-700 text-[10px] font-semibold rounded-md border border-purple-200">
+          <span class="w-2 h-2 rounded bg-purple-600"></span> LLM Collection Bot
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-amber-50 text-amber-700 text-[10px] font-semibold rounded-md border border-amber-200">
+          <span class="w-2 h-2 rounded bg-amber-500"></span> Human Agent
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-rose-50 text-rose-700 text-[10px] font-semibold rounded-md border border-rose-200">
+          <span class="w-2 h-2 rounded bg-rose-500"></span> Special Treatment Agent
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-slate-100 text-slate-700 text-[10px] font-semibold rounded-md border border-slate-200">
+          <span class="w-2 h-2 rounded bg-navy"></span> CRM / System
+        </span>
+      </div>
+    </div>
+
+    <div class="hidden lg:block w-px h-5 bg-slate-200"></div>
+
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Outcomes:</span>
+      <div class="flex flex-wrap gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-green-100 text-green-800 text-[10px] font-semibold rounded-md">
+          <span class="w-2 h-2 rounded-full bg-green-600"></span> Payment ✓ Exit
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-orange-100 text-orange-800 text-[10px] font-semibold rounded-md">
+          <span class="w-2 h-2 rounded-full bg-orange-500"></span> PTP → PTP Pool
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-red-100 text-red-800 text-[10px] font-semibold rounded-md">
+          <span class="w-2 h-2 rounded-full bg-red-600"></span> RTP → RTP Pool
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-purple-100 text-purple-800 text-[10px] font-semibold rounded-md">
+          <span class="w-2 h-2 rounded-full bg-purple-600"></span> Escalation
+        </span>
+      </div>
+    </div>
+
+    <div class="hidden lg:block w-px h-5 bg-slate-200"></div>
+
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">State:</span>
+      <div class="flex gap-2">
+        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Current
+        </span>
+        <span class="inline-flex items-center gap-1 bg-purple-50 text-purple-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span> Future LLM
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= MAIN CONTENT ========================= -->
+<main class="flex-grow max-w-[1400px] mx-auto w-full p-4 lg:p-6 space-y-6">
+
+  <!-- DIAGRAM CANVAS SHELL -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Viewport reminder helper -->
+    <div class="bg-slate-50 border-b border-slate-200 px-4 py-2 text-right text-[10px] font-semibold text-slate-400">
+      💡 Pro Tip: Scroll horizontally if viewing on a smaller device
+    </div>
+    
+    <div class="overflow-x-auto w-full">
+      <div class="min-w-[1180px] p-6 lg:p-8 bg-slate-50/55 space-y-6">
+
+        <!-- ── CUSTOMER PORTFOLIO ── -->
+        <section class="max-w-4xl mx-auto bg-gradient-to-br from-navy via-slate-900 to-navy-dark rounded-xl p-5 shadow-lg border border-slate-800 text-center relative overflow-hidden group hover:shadow-xl transition-all duration-300">
+          <!-- Background geometric accents -->
+          <div class="absolute -top-12 -left-12 w-48 h-48 bg-blue-600/10 rounded-full blur-3xl group-hover:bg-blue-600/15 transition-all duration-500"></div>
+          <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-indigo-600/10 rounded-full blur-3xl group-hover:bg-indigo-600/15 transition-all duration-500"></div>
+
+          <div class="relative z-10 space-y-2">
+            <h2 class="text-white text-base font-extrabold flex items-center justify-center gap-2">
+              <span class="text-xl">👥</span> Customer Portfolio
+            </h2>
+            <p class="text-slate-300 text-[11px] font-medium max-w-2xl mx-auto leading-relaxed">
+              All overdue accounts entering the collection cycle — risk scored and routed by delinquency bucket
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-2 pt-3">
+              <span class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg border border-white/15 transition-all">
+                📊 Total Portfolio Size: <span class="text-amber-350 ml-1 font-mono tracking-wider text-amber-300">___</span>
+              </span>
+              <span class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg border border-white/15 transition-all">
+                📊 Avg Days Past Due: <span class="text-amber-350 ml-1 font-mono tracking-wider text-amber-300">___</span>
+              </span>
+              <span class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg border border-white/15 transition-all">
+                📊 Total Outstanding Balance: <span class="text-amber-350 ml-1 font-mono tracking-wider text-amber-300">___</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONNECTOR ARROW (SVG) -->
+        <div class="flex justify-center py-1">
+          <svg width="24" height="28" viewBox="0 0 24 28" fill="none" class="text-slate-400">
+            <path d="M12 0V26M12 26L7 21M12 26L17 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- ── RISK SEGMENTATION (DECISION POINT) ── -->
+        <section class="max-w-md mx-auto bg-white rounded-xl border-2 border-dashed border-slate-300 p-4 text-center shadow-sm relative overflow-hidden">
+          <div class="absolute inset-x-0 top-0 h-1 bg-amber-500"></div>
+          <span class="inline-block bg-amber-50 text-amber-800 text-[9px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider border border-amber-200/55 mb-2">
+            ⚡ DECISION POINT
+          </span>
+          <h3 class="text-slate-800 text-xs font-black uppercase tracking-tight">Risk / Bucket Segmentation</h3>
+          <p class="text-slate-500 text-[10px] mt-1 font-medium">
+            CRM assigns delinquency bucket: M1, M2+, or ST
+          </p>
+        </section>
+
+        <!-- BRANCHING CONNECTOR NETWORKS -->
+        <div class="relative max-w-5xl mx-auto h-10 my-1">
+          <div class="absolute left-1/2 -translate-x-1/2 top-0 w-px h-4 bg-slate-300"></div>
+          <div class="absolute left-[16.6%] right-[16.6%] top-4 h-px bg-slate-300"></div>
+          <div class="absolute left-[16.6%] top-4 w-px h-6 bg-slate-300"></div>
+          <div class="absolute left-1/2 -translate-x-1/2 top-4 w-px h-6 bg-slate-300"></div>
+          <div class="absolute right-[16.6%] top-4 w-px h-6 bg-slate-300"></div>
+        </div>
+
+        <!-- SEGMENT HEADERS STRIPS -->
+        <div class="grid grid-cols-3 gap-4 max-w-6xl mx-auto">
+          <!-- M1 Segment Stripe -->
+          <div class="bg-blue-50 border-2 border-blue-500 rounded-xl p-3 shadow-sm flex items-center justify-center gap-2">
+            <span class="text-base">🔵</span>
+            <span class="text-[11px] font-black text-blue-800 uppercase tracking-tight flex items-center gap-1.5">
+              M1 — First Month Delinquent
+              <span class="bg-blue-600 text-white text-[8px] font-extrabold px-2 py-0.5 rounded-full tracking-widest">PRIMARY FOCUS</span>
+            </span>
+          </div>
+
+          <!-- M2+ Segment Stripe -->
+          <div class="bg-purple-50 border-2 border-purple-400 rounded-xl p-3 shadow-sm flex items-center justify-center gap-2">
+            <span class="text-base">🟣</span>
+            <span class="text-[11px] font-black text-purple-800 uppercase tracking-tight">
+              M2+ — Multi-Month Delinquent
+            </span>
+          </div>
+
+          <!-- ST Segment Stripe -->
+          <div class="bg-red-50 border-2 border-red-400 rounded-xl p-3 shadow-sm flex items-center justify-center gap-2">
+            <span class="text-base">🔴</span>
+            <span class="text-[11px] font-black text-red-800 uppercase tracking-tight">
+              ST — Special Treatment / High Risk
+            </span>
+          </div>
+        </div>
+
+        <!-- ================================================== -->
+        <!--  M1 SECTION  -->
+        <!-- ================================================== -->
+        <section class="border-2 border-blue-600 rounded-2xl shadow-sm overflow-hidden bg-white">
+          
+          <!-- M1 Header Section -->
+          <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 px-5 py-4 flex justify-between items-center text-white">
+            <div class="space-y-0.5">
+              <h2 class="text-sm font-extrabold flex items-center gap-2">
+                <span>🔵</span> M1 — First Month Delinquent
+              </h2>
+              <p class="text-[11px] text-blue-100 font-medium">
+                Split into two routing branches based on account profile and strategy
+              </p>
+            </div>
+            <span class="bg-white text-blue-700 text-[9px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+              ⭐ PRIMARY FOCUS
+            </span>
+          </div>
+
+          <!-- Branch Columns Layout -->
+          <div class="grid grid-cols-10 divide-x divide-dashed divide-blue-200 bg-slate-50/70">
+
+            <!-- ============ BRANCH A (58% Proportional width) ============ -->
+            <div class="col-span-10 lg:col-span-6 p-5 lg:p-6 space-y-6">
+              
+              <!-- Branch Header -->
+              <div class="bg-blue-50 border border-blue-300 rounded-xl p-3 text-center shadow-sm">
+                <span class="text-sm font-extrabold text-blue-900 flex items-center justify-center gap-2">
+                  <span>📞</span> Branch A — Robocall First
+                </span>
+              </div>
+
+              <!-- Workflow Tree -->
+              <div class="space-y-5">
+                
+                <!-- STEP 1 CONTAINER -->
+                <div class="space-y-3">
+                  <div class="text-[10px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 1 — INITIAL CONTACT</div>
+                  
+                  <!-- Robocall Action Card -->
+                  <div class="bg-white rounded-xl p-4 border-2 border-emerald-500 shadow-sm relative hover:shadow-md transition-all">
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-blue-600 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase" id="badge-robocall">CURRENT</span>
+                    </div>
+                    <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest block mb-1">ROBOTICS ACTOR</span>
+                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>🤖</span> NLP Robocall Bot
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                      Automated outbound call — payment reminder + IVR response capture
+                    </p>
+                    
+                    <div class="flex gap-2 mt-3.5">
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Contact Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Right Party Contact: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DOWN ARROW SVG -->
+                <div class="flex justify-center py-0.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Robocall Outcomes Card -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — Robocall Outcome</h5>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <!-- Outcome 1 -->
+                    <div class="bg-green-50/70 border border-green-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-green-900 flex items-center gap-1.5">
+                        <span class="text-sm">✅</span> Payment Completed
+                      </span>
+                      <span class="bg-green-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ EXIT</span>
+                    </div>
+                    <!-- Outcome 2 -->
+                    <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-orange-900 flex items-center gap-1.5">
+                        <span class="text-sm">🤝</span> PTP Captured
+                      </span>
+                      <span class="bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ PTP POOL</span>
+                    </div>
+                    <!-- Outcome 3 -->
+                    <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-red-950 flex items-center gap-1.5">
+                        <span class="text-sm">🔄</span> RTP / No Commitment
+                      </span>
+                      <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ RTP POOL</span>
+                    </div>
+                    <!-- Outcome 4 -->
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                        <span class="text-sm">⏭</span> No Payment Action
+                      </span>
+                      <span class="bg-slate-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">↓ NEXT</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 RTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Payment Conv: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- CONDITION DIRECTIVE BAR -->
+                <div class="flex items-center justify-center gap-2 text-slate-400 text-xs font-semibold py-1">
+                  <span>↓</span> No Payment Action
+                </div>
+
+                <!-- CURRENT STATE EXCLUSIVE PORTION -->
+                <div class="current-only state-transition space-y-4">
+                  <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center shadow-inner flex items-center justify-center gap-2">
+                    <span class="text-base">📅</span>
+                    <span class="text-[11px] font-semibold text-amber-900 leading-relaxed">
+                      Wait until earliest next day before human follow-up
+                    </span>
+                  </div>
+                  <div class="flex justify-center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                      <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- FUTURE STATE EXCLUSIVE PORTION (LLM Integration) -->
+                <div class="future-only state-transition space-y-5">
+                  <div class="text-[10px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 2 — LLM COLLECTION BOT (FUTURE STATE)</div>
+                  
+                  <div class="bg-purple-50 border-2 border-dashed border-purple-500 rounded-xl p-4 shadow-sm relative">
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-purple-600 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase">🔮 FUTURE STATE</span>
+                    </div>
+                    <span class="text-[10px] font-black text-purple-800 uppercase tracking-widest block mb-1">COGNITIVE AI LAYER</span>
+                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>🧠</span> LLM Collection Bot
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                      AI-powered negotiation — follows full SOP, handles PTP/RTP logic, detects sentiment, reduces human workload
+                    </p>
+                    
+                    <div class="flex gap-2 mt-3.5">
+                      <span class="inline-flex bg-purple-100 text-[9px] font-bold text-purple-800 px-2.5 py-1 rounded-md">
+                        📊 LLM Contact Rate: <span class="font-mono ml-1 text-purple-600">___</span>
+                      </span>
+                      <span class="inline-flex bg-purple-100 text-[9px] font-bold text-purple-800 px-2.5 py-1 rounded-md">
+                        📊 LLM Containment Rate: <span class="font-mono ml-1 text-purple-600">___</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                      <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+
+                  <!-- LLM Outcomes Decisions -->
+                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — LLM Outcome</h5>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div class="bg-green-50/70 border border-green-200 p-2.5 rounded-lg flex justify-between items-center">
+                        <span class="text-[11px] font-bold text-green-900 flex items-center gap-1.5">
+                          <span class="text-sm">✅</span> Resolved by LLM — Payment
+                        </span>
+                        <span class="bg-green-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ EXIT</span>
+                      </div>
+                      <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-lg flex justify-between items-center">
+                        <span class="text-[11px] font-bold text-orange-900 flex items-center gap-1.5">
+                          <span class="text-sm">🤝</span> PTP Captured by LLM
+                        </span>
+                        <span class="bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ PTP POOL</span>
+                      </div>
+                      <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg flex justify-between items-center">
+                        <span class="text-[11px] font-bold text-red-950 flex items-center gap-1.5">
+                          <span class="text-sm">🔄</span> RTP / Follow-up Required
+                        </span>
+                        <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ RTP POOL</span>
+                      </div>
+                      <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-lg flex justify-between items-center">
+                        <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1.5">
+                          <span class="text-sm">⬆</span> Escalated to Human Agent
+                        </span>
+                        <span class="bg-purple-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">↓ ESC</span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                      <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                        📊 LLM PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                        📊 LLM RTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                        📊 Escalation Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-center gap-2 text-slate-400 text-xs font-semibold py-1">
+                    <span>↓</span> Escalated Only
+                  </div>
+                </div>
+
+                <!-- HUMAN AGENT (STEP 2 / STEP 3 FALLBACK) -->
+                <div class="space-y-3">
+                  <div class="text-[10px] font-extrabold tracking-widest text-slate-400 text-center uppercase" id="human-stage-label">STEP 2 — HUMAN AGENT FOLLOW-UP</div>
+                  
+                  <div class="bg-white rounded-xl p-4 border-2 border-amber-400 shadow-sm relative hover:shadow-md transition-all">
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-blue-900 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase" id="badge-human">CURRENT</span>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-800 uppercase tracking-widest block mb-1">OPERATIONS SPECIALIST</span>
+                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>👤</span> Human Collection Agent
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" id="human-block-sub">
+                      Reviews robocall history — conducts PTP negotiation or RTP handling per SOP
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-2 mt-3.5">
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Agent Handle Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Avg Handle Time: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200" id="kpi-workload">
+                        📊 Agent Workload: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DOWN ARROW SVG -->
+                <div class="flex justify-center py-0.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Human Outcomes Card -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — Human Agent Outcome</h5>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="bg-green-50/70 border border-green-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-green-900 flex items-center gap-1.5">
+                        <span class="text-sm">✅</span> Payment Completed
+                      </span>
+                      <span class="bg-green-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ EXIT</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-orange-900 flex items-center gap-1.5">
+                        <span class="text-sm">🤝</span> PTP Manual Follow-up List
+                      </span>
+                      <span class="bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ PTP POOL</span>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-red-950 flex items-center gap-1.5">
+                        <span class="text-sm">🔄</span> RTP Daily Calling Pool
+                      </span>
+                      <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ RTP POOL</span>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1.5">
+                        <span class="text-sm">⬆</span> Escalation
+                      </span>
+                      <span class="bg-purple-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ ESC</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Human PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Payment Conv: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Escalation Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md" id="kpi-reduction">
+                      📊 Human Workload Reduction: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            </div><!-- end branch A col -->
+
+            <!-- ============ BRANCH B (42% Proportional width) ============ -->
+            <div class="col-span-10 lg:col-span-4 p-5 lg:p-6 space-y-6">
+              
+              <!-- Branch Header -->
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-center shadow-sm">
+                <span class="text-sm font-extrabold text-amber-950 flex items-center justify-center gap-2">
+                  <span>👤</span> Branch B — Human Agent First
+                </span>
+              </div>
+
+              <!-- Workflow Tree -->
+              <div class="space-y-5">
+                
+                <!-- STEP 1 CONTAINER -->
+                <div class="space-y-3">
+                  <div class="text-[10px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 1 — INITIAL CONTACT</div>
+                  
+                  <div class="bg-white rounded-xl p-4 border-2 border-amber-500 shadow-sm relative hover:shadow-md transition-all">
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-blue-600 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase">CURRENT</span>
+                    </div>
+                    <span class="text-[10px] font-black text-amber-800 uppercase tracking-widest block mb-1">HIGH-TOUCH APPROACH</span>
+                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>👤</span> Human Agent
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                      Direct human call first — high-touch approach for selected M1 accounts
+                    </p>
+                    
+                    <div class="flex gap-2 mt-3.5">
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Contact Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Avg Handle Time: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DOWN ARROW SVG -->
+                <div class="flex justify-center py-0.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Outcomes -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — Agent Outcome</h5>
+                  
+                  <div class="grid grid-cols-1 gap-2">
+                    <div class="bg-green-50/70 border border-green-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-green-900 flex items-center gap-1.5">
+                        <span class="text-sm">✅</span> Payment Completed
+                      </span>
+                      <span class="bg-green-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ EXIT</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-orange-900 flex items-center gap-1.5">
+                        <span class="text-sm">🤝</span> PTP Captured
+                      </span>
+                      <span class="bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ PTP POOL</span>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-red-950 flex items-center gap-1.5">
+                        <span class="text-sm">🔄</span> RTP / Follow-up Required
+                      </span>
+                      <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ RTP POOL</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                        <span class="text-sm">📵</span> No Contact
+                      </span>
+                      <span class="bg-slate-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">↓ NEXT</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 RTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- ARROW -->
+                <div class="flex items-center justify-center gap-2 text-slate-400 text-xs font-semibold py-1">
+                  <span>↓</span> No Contact
+                </div>
+
+                <!-- STEP 2 CONTAINER -->
+                <div class="space-y-3">
+                  <div class="text-[10px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 2 — ROBOCALL FOLLOW-UP</div>
+                  
+                  <div class="bg-white rounded-xl p-4 border-2 border-emerald-500 shadow-sm relative hover:shadow-md transition-all">
+                    <div class="absolute top-3 right-3">
+                      <span class="bg-blue-600 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase">CURRENT</span>
+                    </div>
+                    <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest block mb-1">SYSTEM CAMPAIGN</span>
+                    <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>🤖</span> NLP Robocall Follow-up
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                      Automated follow-up for uncontacted accounts after human attempt
+                    </p>
+                    
+                    <div class="flex gap-2 mt-3.5">
+                      <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                        📊 Contact Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DOWN ARROW SVG -->
+                <div class="flex justify-center py-0.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Final Outcomes -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Final Outcomes</h5>
+                  
+                  <div class="grid grid-cols-1 gap-2">
+                    <div class="bg-green-50/70 border border-green-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-green-900 flex items-center gap-1.5">
+                        <span class="text-sm">✅</span> Payment Completed
+                      </span>
+                      <span class="bg-green-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ EXIT</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-orange-900 flex items-center gap-1.5">
+                        <span class="text-sm">🤝</span> PTP
+                      </span>
+                      <span class="bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ PTP POOL</span>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-red-950 flex items-center gap-1.5">
+                        <span class="text-sm">🔄</span> RTP
+                      </span>
+                      <span class="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ RTP POOL</span>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 p-2.5 rounded-lg flex justify-between items-center">
+                      <span class="text-[11px] font-bold text-sky-900 flex items-center gap-1.5">
+                        <span class="text-sm">♻</span> Recycle / Follow-up
+                      </span>
+                      <span class="bg-sky-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded tracking-wide">→ QUEUE</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Payment Conv: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            </div><!-- end branch B col -->
+
+          </div><!-- end m1-branches -->
+        </section><!-- end m1-section -->
+
+        <!-- ================================================== -->
+        <!--  OTHER SEGMENTS: M2+ and ST side by side  -->
+        <!-- ================================================== -->
+        <section class="border border-slate-200 rounded-2xl shadow-sm overflow-hidden bg-white">
+          
+          <!-- Section Header -->
+          <div class="bg-slate-700 px-5 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center text-white gap-2">
+            <div class="space-y-0.5">
+              <h2 class="text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                <span>🟣</span> M2+ &amp; 🔴 ST High Risk — Other Segments
+              </h2>
+              <p class="text-[10px] text-slate-200 font-medium">
+                Both segments handled exclusively by human agents under dedicated protocols
+              </p>
+            </div>
+            <span class="text-[10px] text-slate-300 font-bold italic">
+              Human Agent only — No Robocall / LLM routing in current state
+            </span>
+          </div>
+
+          <!-- Secondary segments side-by-side -->
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-dashed divide-slate-200 bg-slate-50/40">
+            
+            <!-- M2+ Column -->
+            <div class="p-5 lg:p-6 space-y-4">
+              <div class="bg-purple-50 border border-purple-300 rounded-xl p-2.5 text-center shadow-inner">
+                <span class="text-xs font-black text-purple-950">🟣 M2+ — Multi-Month Delinquent</span>
+              </div>
+              
+              <div class="space-y-4">
+                <div class="text-[9px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 1 — HIGH-EFFORT NEGOTIATION</div>
+                
+                <div class="bg-white rounded-xl p-4 border-2 border-purple-500 shadow-sm relative hover:shadow-md transition-all">
+                  <div class="absolute top-3 right-3">
+                    <span class="bg-purple-900 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase">M2+ PROTOCOL</span>
+                  </div>
+                  <span class="text-[10px] font-black text-purple-800 uppercase tracking-widest block mb-1">INTENSE OUTREACH</span>
+                  <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>👤</span> Human Agent
+                  </h4>
+                  <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                    Higher-effort negotiation — multi-month delinquency, stronger SOP enforcement
+                  </p>
+                  
+                  <div class="flex gap-2 mt-3.5">
+                    <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                      📊 Contact Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                      📊 Avg Handle Time: <span class="font-mono ml-1 text-slate-500">___</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex justify-center">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Outcomes -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — M2+ Outcome</h5>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="bg-green-50/70 border border-green-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-green-900">
+                      <span>✅ Payment Completed</span> <span class="bg-green-600 text-white text-[8px] font-black px-1 rounded">→ EXIT</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-orange-900">
+                      <span>🤝 PTP</span> <span class="bg-orange-500 text-white text-[8px] font-black px-1 rounded">→ PTP POOL</span>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-red-950">
+                      <span>🔄 RTP</span> <span class="bg-red-600 text-white text-[8px] font-black px-1 rounded">→ RTP POOL</span>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-purple-900">
+                      <span>⬆ Escalation</span> <span class="bg-purple-600 text-white text-[8px] font-black px-1 rounded">→ ESC</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Payment Conv: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Escalation Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ST Column -->
+            <div class="p-5 lg:p-6 space-y-4">
+              <div class="bg-red-50 border border-red-300 rounded-xl p-2.5 text-center shadow-inner">
+                <span class="text-xs font-black text-red-950">🔴 ST — Special Treatment / High Risk</span>
+              </div>
+              
+              <div class="space-y-4">
+                <div class="text-[9px] font-extrabold tracking-widest text-slate-400 text-center uppercase">STEP 1 — SPECIAL TREATMENT PROTOCOL</div>
+                
+                <div class="bg-white rounded-xl p-4 border-2 border-rose-400 shadow-sm relative hover:shadow-md transition-all">
+                  <div class="absolute top-3 right-3">
+                    <span class="bg-rose-900 text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase">ST PROTOCOL</span>
+                  </div>
+                  <span class="text-[10px] font-black text-rose-800 uppercase tracking-widest block mb-1">DEDICATED ADVANCED HANDLING</span>
+                  <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>⭐</span> Special Treatment Agent
+                  </h4>
+                  <p class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium">
+                    Dedicated specialist — customised negotiation approach for high-risk accounts
+                  </p>
+                  
+                  <div class="flex gap-2 mt-3.5">
+                    <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                      📊 Contact Rate: <span class="font-mono ml-1 text-slate-500">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-100 text-[9px] font-bold text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                      📊 Avg Handle Time: <span class="font-mono ml-1 text-slate-500">___</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex justify-center">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-slate-300">
+                    <path d="M12 0V22M12 22L7 17M12 22L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <!-- Outcomes -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h5 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">⚡ Decision — ST Outcome</h5>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="bg-green-50/70 border border-green-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-green-900">
+                      <span>✅ Payment Completed</span> <span class="bg-green-600 text-white text-[8px] font-black px-1 rounded">→ EXIT</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-orange-900">
+                      <span>🤝 PTP</span> <span class="bg-orange-500 text-white text-[8px] font-black px-1 rounded">→ PTP POOL</span>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-red-950">
+                      <span>🔄 RTP</span> <span class="bg-red-600 text-white text-[8px] font-black px-1 rounded">→ RTP POOL</span>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-2 rounded-md flex justify-between items-center text-[10px] font-bold text-purple-900">
+                      <span>⬆ Escalation</span> <span class="bg-purple-600 text-white text-[8px] font-black px-1 rounded">→ ESC</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 PTP Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Payment Conv: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                    <span class="inline-flex bg-slate-50 text-[9px] font-semibold text-slate-600 px-2 py-0.5 rounded-md">
+                      📊 Escalation Rate: <span class="font-mono text-slate-400 ml-1">___</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div><!-- end diagram-inner -->
+    </div><!-- end overflow-x-auto -->
+  </div><!-- end diagram-wrap -->
+
+  <!-- ========================= POLICY REFERENCE PANELS ========================= -->
+  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-navy text-white px-5 py-3.5 font-bold text-xs sm:text-sm tracking-wide">
+      📋 Policy Reference — PTP · RTP · Negotiation SOP · PTP Extension Rule
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 md:divide-x divide-slate-200">
+      
+      <!-- Card 1: PTP -->
+      <div class="p-5 space-y-3.5">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-1.5">
+          <span class="text-base text-orange-500">🤝</span> PTP Policy
+        </h3>
+        <div class="space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              PTP = Promise To Pay — customer commits to a specific payment date
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              PTP customers are <strong>not dialled</strong> until the PTP date arrives
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              Typical PTP window: <strong>within 2 days</strong> of commitment
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              If payment completed on PTP date → <strong>Exit Collection Flow</strong>
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">5</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              If PTP broken once → reclassified as <strong>RTP</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: RTP -->
+      <div class="p-5 space-y-3.5">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-1.5">
+          <span class="text-base text-red-500">🔄</span> RTP Policy
+        </h3>
+        <div class="space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              RTP = Refuse To Pay — no payment commitment given
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              RTP customers are <strong>contactable daily</strong>
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>Maximum one successful contact per day</strong>
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              Each successful contact restarts negotiation SOP from Step 1
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">5</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              PTP broken → immediate reclassification to RTP pool
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: SOP -->
+      <div class="p-5 space-y-3.5">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-1.5">
+          <span class="text-base text-indigo-500">💬</span> Negotiation SOP
+        </h3>
+        <div class="space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>Full Payment Offer</strong> — Present full balance. If rejected, repeat once more.
+            </p>
+          </div>
+          <div class="text-[10px] text-slate-400 font-extrabold text-center uppercase tracking-wider py-0.5">↓ If rejected twice</div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>Half Payment Offer</strong> — Negotiate 50% of outstanding balance.
+            </p>
+          </div>
+          <div class="text-[10px] text-slate-400 font-extrabold text-center uppercase tracking-wider py-0.5">↓ If half rejected</div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>"How much can you pay today?"</strong> — Open-ended; capture whatever partial amount offered.
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-navy text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>Capture Commitment</strong> — Record partial amount and set PTP accordingly.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Rules & AI -->
+      <div class="p-5 space-y-3.5 bg-slate-50/50">
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center gap-1.5">
+          <span class="text-base text-blue-500">⏰</span> PTP Extension Rule
+        </h3>
+        <div class="space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-900 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">!</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              <strong>No PTP extension</strong> granted under standard policy
+            </p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-900 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">!</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed font-medium">
+              If customer cannot pay within <strong>3 days</strong> → reclassify as <strong>RTP</strong>
+            </p>
+          </div>
+          
+          <div class="mt-4 pt-4 border-t border-slate-200 space-y-2">
+            <h4 class="text-[10px] font-extrabold text-slate-900 uppercase tracking-widest flex items-center gap-1.5">
+              <span>🧠</span> LLM Opportunity (Future)
+            </h4>
+            <div class="space-y-2">
+              <div class="flex items-start gap-2">
+                <span class="text-purple-600 text-xs font-bold">→</span>
+                <p class="text-[10px] text-slate-500 leading-relaxed font-medium">
+                  LLM inserted <strong>between Robocall and Human Agent</strong> in M1 Branch A
+                </p>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-purple-600 text-xs font-bold">→</span>
+                <p class="text-[10px] text-slate-500 leading-relaxed font-medium">
+                  Applies full SOP 24/7 — reduces human follow-up volume
+                </p>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-purple-600 text-xs font-bold">→</span>
+                <p class="text-[10px] text-slate-500 leading-relaxed font-medium">
+                  Human Agent = <strong>escalation fallback only</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================= KPI REFERENCE ========================= -->
+  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-navy-mid text-white px-5 py-3.5 font-bold text-xs sm:text-sm tracking-wide">
+      📊 KPI Reference — Measurement Framework (Values to be populated from CRM data)
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-slate-200 bg-slate-50/20">
+      
+      <!-- KPI Card 1 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-b border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">Contact Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">% of accounts successfully reached per dial attempt</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Measure at each stage: Robocall, LLM Bot, Human Agent</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 2 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-b border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">PTP Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">% of contacted accounts that commit to a Promise To Pay</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Track separately per stage and per agent</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 3 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-b border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">Payment Conversion Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">% of PTP commitments that result in actual payment received</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">PTP fulfilled ÷ Total PTP set</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 4 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-b">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">RTP Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">% of contacts resulting in no commitment (RTP classification)</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Monitor broken PTP → RTP separately</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 5 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">Escalation Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">% of cases escalated beyond current tier to next handler</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Track at Robocall→Human and LLM→Human boundaries</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 6 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">LLM Containment Rate</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">(Future) % of cases resolved by LLM without human escalation</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Baseline = 0% before LLM deployment</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 7 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2 border-r border-slate-250">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">Agent Workload</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">Volume of cases handled by human agents + avg handle time</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Establish baseline before LLM deployment</p>
+        </div>
+      </div>
+
+      <!-- KPI Card 8 -->
+      <div class="p-4 lg:p-5 flex flex-col justify-between space-y-2">
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-900">Human Workload Reduction</h4>
+          <p class="text-[11px] text-slate-500 mt-1 font-medium leading-normal">(Future) % reduction in human agent case volume post-LLM</p>
+        </div>
+        <div class="pt-2">
+          <div class="bg-slate-100/80 rounded-lg py-1 px-2.5 text-xs font-mono font-bold text-slate-600 inline-block">___</div>
+          <p class="text-[9px] text-slate-400 mt-1 font-semibold leading-tight">Post-LLM agent volume vs. current-state baseline</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ========================= JAVASCRIPT CONTROLLER ========================= -->
+<script>
+function setState(state) {
+  const body = document.body;
+  const btnCurrent = document.getElementById('btn-current');
+  const btnFuture = document.getElementById('btn-future');
+  const humanStageLabel = document.getElementById('human-stage-label');
+  const badgeRobocall = document.getElementById('badge-robocall');
+  const badgeHuman = document.getElementById('badge-human');
+  const humanBlockSub = document.getElementById('human-block-sub');
+  const kpiWorkload = document.getElementById('kpi-workload');
+  const kpiReduction = document.getElementById('kpi-reduction');
+
+  // Reset active styles
+  btnCurrent.className = "toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center text-slate-400 hover:text-white";
+  btnFuture.className = "toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center text-slate-400 hover:text-white";
+
+  if (state === 'future') {
+    body.classList.add('future-state');
+    
+    // Set dynamic button classes
+    btnFuture.className = "toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center bg-purple-600 text-white shadow-sm";
+    
+    // Text changes maintaining exact words
+    humanStageLabel.textContent = 'STEP 3 — HUMAN AGENT (ESCALATION ONLY)';
+    badgeRobocall.textContent = 'STEP 1';
+    
+    badgeHuman.textContent = 'FALLBACK ONLY';
+    badgeHuman.className = "text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase bg-orange-600 transition-colors duration-300";
+    
+    humanBlockSub.textContent = 'Handles only LLM-escalated cases — complex disputes, unresolved negotiations, edge cases';
+    kpiWorkload.textContent = '📊 Escalated Cases Only: ___';
+    kpiReduction.textContent = '📊 Workload Reduction vs Baseline: ___';
+  } else {
+    body.classList.remove('future-state');
+    
+    btnCurrent.className = "toggle-btn px-4 py-2 rounded-lg font-bold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 flex-1 md:flex-none justify-center bg-blue-600 text-white shadow-sm";
+    
+    humanStageLabel.textContent = 'STEP 2 — HUMAN AGENT FOLLOW-UP';
+    badgeRobocall.textContent = 'CURRENT';
+    
+    badgeHuman.textContent = 'CURRENT';
+    badgeHuman.className = "text-white text-[8px] font-black tracking-wider px-2 py-0.5 rounded uppercase bg-slate-900 transition-colors duration-300";
+    
+    humanBlockSub.textContent = 'Reviews robocall history — conducts PTP negotiation or RTP handling per SOP';
+    kpiWorkload.textContent = '📊 Agent Workload: ___';
+    kpiReduction.textContent = '📊 Human Workload Reduction: ___';
+  }
+}
+</script>
+
+</body>
+</html>
